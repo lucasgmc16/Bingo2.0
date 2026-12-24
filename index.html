@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bingo de Natal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Mountains+of+Christmas:wght@700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Fundo animado de neve e confetes -->
+  <canvas id="snow-canvas" aria-hidden="true"></canvas>
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- Brilho suave ambiente -->
+  <div class="ambient-glow ambient-glow-red" aria-hidden="true"></div>
+  <div class="ambient-glow ambient-glow-gold" aria-hidden="true"></div>
+
+  <!-- Pisca-pisca de Natal no topo -->
+  <div class="christmas-lights" aria-hidden="true" id="christmas-lights"></div>
+
+  <div class="app-shell">
+    <!-- Cabeçalho -->
+    <header class="header">
+      <div class="brand">
+        <span class="ornament-icon" aria-hidden="true">🎄</span>
+        <div>
+          <h1 class="title">Bingo de Natal</h1>
+          <p class="subtitle">B (1–18) · I (19–36) · N (37–54) · G (55–72) · O (73–90)</p>
+        </div>
+        <span class="ornament-icon ornament-right" aria-hidden="true">⭐</span>
+      </div>
+
+      <div class="header-actions">
+        <div class="progress-pill" aria-live="polite">
+          <span class="progress-dot" aria-hidden="true"></span>
+          <span id="progress-text">0 / 90 sorteados</span>
+        </div>
+
+        <button
+          type="button"
+          id="btn-sound"
+          class="icon-btn"
+          title="Ativar ou silenciar sons"
+          aria-label="Ativar ou silenciar sons"
+          aria-pressed="true"
+        >
+          <span class="icon-btn-symbol" id="sound-icon">🔔</span>
+          <span class="icon-btn-label" id="sound-label">Som</span>
+        </button>
+
+        <button
+          type="button"
+          id="btn-fullscreen"
+          class="icon-btn"
+          title="Tela cheia"
+          aria-label="Alternar tela cheia"
+        >
+          <span class="icon-btn-symbol" id="fs-icon">⛶</span>
+          <span class="icon-btn-label">Tela cheia</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Área principal -->
+    <main class="main-layout">
+      <!-- Painel esquerdo: Globo / Número atual / Botões / Sequência -->
+      <section class="stage-column" aria-label="Sorteio atual">
+        <div class="card stage-card">
+          <div class="card-ribbon" aria-hidden="true">✨ Sorteio</div>
+
+          <!-- Globo / Bola sorteada -->
+          <div class="ball-arena">
+            <div class="burst-ring" id="burst-ring" aria-hidden="true"></div>
+            <div class="burst-ring burst-ring-secondary" id="burst-ring-2" aria-hidden="true"></div>
+
+            <div class="ball-shadow" aria-hidden="true"></div>
+
+            <div class="bingo-ball idle" id="bingo-ball" data-letter="none" aria-live="assertive" aria-atomic="true">
+              <div class="ball-shine" aria-hidden="true"></div>
+              <div class="ball-inner">
+                <span class="ball-letter" id="ball-letter">🎁</span>
+                <span class="ball-number" id="ball-number">BINGO</span>
+                <span class="ball-code-hint" id="ball-hint">Pronto!</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="drawn-banner" id="drawn-banner">
+            <span class="drawn-label">Último sorteado</span>
+            <strong class="drawn-code" id="drawn-code">Aguardando...</strong>
+          </div>
+
+          <!-- Botões de ação -->
+          <div class="controls">
+            <button type="button" id="btn-draw" class="btn btn-primary">
+              <span class="btn-shimmer" aria-hidden="true"></span>
+              <span class="btn-emoji" aria-hidden="true">🎅</span>
+              <span class="btn-text" id="btn-draw-text">Sortear Número</span>
+            </button>
+
+            <button type="button" id="btn-reset" class="btn btn-secondary">
+              <span class="btn-shimmer" aria-hidden="true"></span>
+              <span class="btn-emoji" aria-hidden="true">🔄</span>
+              <span class="btn-text">Reiniciar Bingo</span>
+            </button>
+          </div>
+
+          <p class="shortcut-hint">
+            Dica: pressione <kbd>Espaço</kbd> para sortear o próximo número
+          </p>
+        </div>
+
+        <!-- Sequência dos números sorteados -->
+        <div class="card history-card" aria-label="Sequência dos números sorteados">
+          <div class="history-header">
+            <h2 class="section-title">
+              <span aria-hidden="true">🎀</span> Sequência Sorteada
+            </h2>
+            <span class="remaining-badge" id="remaining-badge">90 restantes</span>
+          </div>
+
+          <div class="history-list" id="history-list" role="list" aria-live="polite">
+            <div class="history-empty" id="history-empty">
+              <span class="history-empty-icon" aria-hidden="true">❄️</span>
+              <span>Nenhum número sorteado ainda. Clique em <strong>Sortear Número</strong> para começar!</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Painel direito: Grade completa B I N G O (1 a 90) -->
+      <section class="card board-card" aria-label="Grade de números do Bingo">
+        <div class="board-header">
+          <h2 class="section-title">
+            <span aria-hidden="true">🎄</span> Grade do Bingo
+          </h2>
+          <div class="board-legend">
+            <span class="legend-item">
+              <span class="legend-swatch legend-drawn"></span> Sorteado
+            </span>
+            <span class="legend-item">
+              <span class="legend-swatch legend-last"></span> Último
+            </span>
+          </div>
+        </div>
+
+        <div class="bingo-board" id="bingo-board" role="table" aria-label="Cartela mestre de B1 a O90">
+          <!-- Preenchido via JavaScript -->
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal de confirmação para reiniciar -->
+  <div class="modal-backdrop" id="reset-modal" role="dialog" aria-modal="true" aria-labelledby="reset-modal-title" hidden>
+    <div class="modal-card">
+      <div class="modal-icon" aria-hidden="true">🎄</div>
+      <h3 class="modal-title" id="reset-modal-title">Reiniciar o Bingo?</h3>
+      <p class="modal-text">
+        Todos os números sorteados e a sequência atual serão apagados para começar uma nova rodada natalina.
+      </p>
+      <div class="modal-actions">
+        <button type="button" id="btn-cancel-reset" class="btn btn-ghost">
+          Cancelar
+        </button>
+        <button type="button" id="btn-confirm-reset" class="btn btn-danger">
+          <span class="btn-shimmer" aria-hidden="true"></span>
+          Sim, reiniciar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de fim de jogo (todos os 90 números sorteados) -->
+  <div class="modal-backdrop" id="complete-modal" role="dialog" aria-modal="true" aria-labelledby="complete-modal-title" hidden>
+    <div class="modal-card modal-card-gold">
+      <div class="modal-icon modal-icon-bounce" aria-hidden="true">🎅🎉</div>
+      <h3 class="modal-title" id="complete-modal-title">Feliz Natal! Fim de Rodada!</h3>
+      <p class="modal-text">
+        Todos os <strong>90 números</strong> (de B1 a O90) já foram sorteados! Deseja iniciar uma nova partida?
+      </p>
+      <div class="modal-actions">
+        <button type="button" id="btn-close-complete" class="btn btn-ghost">
+          Ver grade
+        </button>
+        <button type="button" id="btn-new-game" class="btn btn-primary">
+          <span class="btn-shimmer" aria-hidden="true"></span>
+          Nova Rodada
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
